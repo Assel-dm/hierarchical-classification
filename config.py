@@ -1,12 +1,13 @@
 from pathlib import Path
 
 # File on the remote machine
-DATASET = "inat21" #small_collemboles or inaturalist19_h
-DATASET_ROOT = Path.home() / "datasets" / "inat21_subset_mini" / "Mammalia"
+PANDO_ROOT = Patch("/work/p21049/p21049fchr")
+DATASET = "inaturalist19h" #small_collemboles or inaturalist19_h
+DATASET_ROOT = PANDO_ROOT / "datasets" / "inaturalist-19-h" 
 OUTPUT_ROOT = Path.home() / "results"  # to adapt
-INAT_HIERARCHY_FILE = DATASET_ROOT / "metadata" / "inaturalist19_isa.txt" #Used hierarchy
-INAT_CATEGORIES_FILE = Path.home() / "datasets" / "inaturalist-19" / "categories.json"
-EXPERIMENT_NAME = "inat21_mammalia_mini_convnext_mbm_v1"
+INAT_HIERARCHY_FILE = None
+INAT_CATEGORIES_FILE = None
+EXPERIMENT_NAME = "inat19h_soft_cousin_v1"
 
 INAT21_RANKS = ["order", "family", "genus", "species"]
 INAT21_CHECK_FILES = True
@@ -14,7 +15,7 @@ INAT21_CHECK_FILES = True
 # One backbone and one augmentation by campaign
 MODEL_KEY = "convnext_tiny"  # resnet50, convnext_tiny, dinov2_base, dinov3_base
 PRETRAINED = True
-IMAGE_SIZE = None          # None = standard timm weights
+IMAGE_SIZE = 224          # None = standard timm weights
 HEAD_DROPOUT = 0.4
 FREEZE_BATCH_NORM = False
 AUGMENTATION = "autoaugment_original"  # standard or autoaugment_original
@@ -24,16 +25,26 @@ METHOD = "mbm"
 HXE_NORMALIZE_WEIGHTS = False
 EXPERIMENTS_MBM = [
     ("ce", None),          # Baseline
-    #("soft", 5),           # Soft Labels : beta
-    #("soft", 10),
+    
+    # gamma = 0 : Soft Labels MBM original
+    ("soft", 5),
+    ("soft", 10),
     ("soft", 15),
     ("soft", 20),
     ("soft", 30),
-    #("hxe", 0.1),          # HXE : alpha
-    ("hxe", 0.2),  
-    ("hxe", 0.4),  
-    ("hxe", 0.5),  
-    #("hxe", 0.7),  
+
+    # Soft Cousin : (beta, gamma)
+    ("soft_cousin", (5, 0.5)),
+    ("soft_cousin", (10, 0.5)),
+    ("soft_cousin", (15, 0.5)),
+    ("soft_cousin", (20, 0.5)),
+    ("soft_cousin", (30, 0.5)),
+
+    ("soft_cousin", (5, 1)),
+    ("soft_cousin", (10, 1)),
+    ("soft_cousin", (15, 1)),
+    ("soft_cousin", (20, 1)),
+    ("soft_cousin", (30, 1)), 
 ]
 
 EXPERIMENTS_HAF = [
@@ -57,8 +68,8 @@ SEEDS = [42]               # multiseed : [42, 43, 44, 45, 46]
 STAGES = ["full"]        # ["frozen", "partial", "deeper"]
 
 # Training parameters
-DEVICE = "auto"            
-BATCH_SIZE = 32
+DEVICE = "cuda"            
+BATCH_SIZE = 16
 NUM_WORKERS = 2            
 STAGE_SETTINGS = {
     "full": {"learning_rate": 1e-5, "max_epochs": 80, "patience": 8},
