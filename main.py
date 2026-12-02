@@ -1,7 +1,9 @@
-import gc
 import argparse
+import gc
 import signal
 from pathlib import Path
+
+import numpy as np
 import pandas as pd
 import torch
 import torchvision
@@ -14,15 +16,38 @@ from common.visualization import build_reports, plot_augmentation_preview
 from common.data import build_loaders
 from datasets.small_collemboles import load_small_collemboles
 from datasets.inaturalist19 import load_inaturalist19, show_summary
-from methods.mbm import build_loss, soft_label_statistics
+from datasets.inaturalist21 import load_inat21, show_summary as show_inat21_summary
+from methods.mbm import build_loss, HierarchicalSoftLabelLoss
+from methods.soft_cousin import build_soft_cousin_matrix, cousin_parameters, target_statistics
 from methods.haf import HAFClassifier, build_loss as build_haf_loss
 
 
-def build_criterion(variant, parameter, data, haf_options):
-    """Keep the CE baseline and select the requested method."""
+def build_criterion(variant, parameter, data, haf_options, cousin_matrices=None):
+    if cfg.METHOD == "mbm" and variant == "soft_cousin":
+        beta, gamma = cousin_parameters(parameter)
+        if cousin_matrices is None:
+            cousin_matrices = {}
+        if (beta, gamma) not in cousin_matrices:
+            cousin_matrices[beta, gamma] = build_soft_cousin_matrix(
+                data["distance_matrix"], data["normalized_distances"], beta, gamma)
+        return HierarchicalSoftLabelLoss(cousin_matrices[beta, gamma])
     if cfg.METHOD == "mbm" or variant == "ce":
         return build_loss(variant, parameter, data, getattr(cfg, "HXE_NORMALIZE_WEIGHTS", False))
     return build_haf_loss(variant, parameter, data, **haf_options)
+
+
+def run_identity(variant, parameter):
+    """Folder and JSON metadata; keep the historical format for every existing variant."""
+    if variant != "soft_cousin":
+        name = variant if parameter is None else f"{variant}_{parameter}".replace(".", "p")
+        return name, {"variant": variant, "parameter": parameter}
+    beta, gamma = cousin_parameters(parameter)
+    b, g = (str(x).removesuffix(".0") for x in (beta, gamma))
+    name = f"soft_cousin_b{b}_g{g}".replace(".", "p")
+    # The existing report groups by (variant, parameter) and only formats scalar parameters.
+    return name, {"variant": f"Soft Cousin β={b} γ={g}", "parameter": None,
+                  "loss": variant, "beta": beta, "gamma": gamma, "loss_version": "soft_cousin_v1"}
+
 
 def main():
     # 0. Plot saved results without loading the dataset or any checkpoint
@@ -30,6 +55,7 @@ def main():
         campaign_dir = Path(cfg.OUTPUT_ROOT).expanduser() / cfg.EXPERIMENT_NAME
         build_reports(campaign_dir)
         return
+
     # 1. Config check
     stage_order = ["frozen", "partial", "deeper"]
     if cfg.STAGES != ["full"] and (not cfg.STAGES or cfg.STAGES != [stage for stage in stage_order if stage in cfg.STAGES]):
@@ -69,7 +95,7 @@ def main():
     else:
         raise NotImplementedError(f"Dataset to be added main.py : {cfg.DATASET}")
 
-    if cfg.METHOD not in {"mbm", "haf"} :
+    if cfg.METHOD not in {"mbm", "haf"}:
         raise NotImplementedError(f"Method to be added main.py : {cfg.METHOD}")
 
     haf_options = {}
@@ -84,9 +110,22 @@ def main():
         if haf_monitor not in {"val_loss", "val_ce"}:
             raise ValueError("HAF_MONITOR must be val_ce or val_loss")
 
-
+    cousin_matrices, soft_settings, shell_settings = {}, [], []
+    has_cousin = any(v == "soft_cousin" for v, _ in cfg.EXPERIMENTS)
     for variant, parameter in cfg.EXPERIMENTS:
-        criterion = build_criterion(variant, parameter, data, haf_options)
+        criterion = build_criterion(variant, parameter, data, haf_options, cousin_matrices)
+        if variant in {"soft", "soft_cousin"}:
+            matrix = criterion.soft_label_matrix.numpy()
+            beta, gamma = (parameter, 0.0) if variant == "soft" else cousin_parameters(parameter)
+            mass = float(matrix.diagonal().mean())
+            if variant == "soft":
+                soft_settings.append({"beta": beta, "true_class_mass": mass,
+                                      "mean_entropy": float(-(matrix * np.log(matrix + 1e-12)).sum(1).mean())})
+            if has_cousin:
+                shell_settings.append({"variant": variant, "beta": beta, "gamma": gamma,
+                                       **target_statistics(matrix, data["distance_matrix"])})
+            print(f"{variant} beta={beta:g}, gamma={gamma:g}: mean true mass={mass:.4f}")
+            del matrix
         if getattr(criterion, "requires_hierarchy", False):
             print(f"{variant} : ranks={criterion.ranks} | margin ranks={criterion.margin_ranks}")
         del criterion
@@ -115,7 +154,7 @@ def main():
         "torch": str(torch.__version__).split("+")[0], "torchvision": torchvision.__version__.split("+")[0],
         "timm": timm.__version__,
     }
-    if cfg.METHOD =="haf" :
+    if cfg.METHOD == "haf":
         campaign_config.update(loss_version="haf_v1_diagnostics_v2", haf={**haf_options, "monitor": haf_monitor})
     elif data["name"] == "inaturalist19_h":
         campaign_config["loss_version"] = "mbm_seven_ranks_v1"
@@ -129,31 +168,21 @@ def main():
             metadata_sha256=data["metadata_sha256"],
             dataset_info=data["dataset_info"],
         )
-    
+
     check_configuration(campaign_dir / "campaign.json", campaign_config)
     save_json(campaign_dir / "runtime.json", {"dataset_root": str(data["root"]), "device": str(device),
-                                            "num_workers": cfg.NUM_WORKERS})
+                                             "num_workers": cfg.NUM_WORKERS})
     reports_dir = campaign_dir / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
     counts = data["taxonomy"].copy()
     for split, samples in data["samples"].items():
         counts[split] = pd.Series([label for _, label in samples]).value_counts().reindex(range(len(counts)), fill_value=0).to_numpy()
     counts.to_csv(reports_dir / "dataset_counts.csv", index=False)
-    
-    soft_settings = [
-        soft_label_statistics(data["normalized_distances"], parameter)
-        for variant, parameter in cfg.EXPERIMENTS
-        if cfg.METHOD =="mbm" and variant == "soft"
-    ]
+
     if soft_settings:
-        pd.DataFrame(soft_settings).to_csv(
-            reports_dir / "soft_label_statistics.csv", index=False
-        )
-        for row in soft_settings:
-            print(
-                f"Soft Labels beta={row['beta']:g} : "
-                f"mean mass for the real species={row['true_class_mass']:.3f}"
-            )
+        pd.DataFrame(soft_settings).to_csv(reports_dir / "soft_label_statistics.csv", index=False)
+    if shell_settings:
+        pd.DataFrame(shell_settings).to_csv(reports_dir / "soft_cousin_mass_by_distance.csv", index=False)
     print("Results :", campaign_dir)
     print("Classes :", len(data["species"]), "| Images :", campaign_config["split_counts"])
 
@@ -161,19 +190,19 @@ def main():
     if cfg.PREVIEW_AUGMENTATIONS:
         transforms = {name: build_transform(settings, True, name)
                       for name in ("standard", "autoaugment_original")}
-        plot_augmentation_preview(data["samples"]["train"][18][10], transforms, settings,
-                                  reports_dir / "augmentation_preview.png") #TO adapt for different iamges preview
+        plot_augmentation_preview(data["samples"]["train"][0][0], transforms, settings,
+                                  reports_dir / "augmentation_preview.png")
 
     # 4. Training campaign
     for seed in cfg.SEEDS:
         for variant, parameter in cfg.EXPERIMENTS:
-            variant_name = variant if parameter is None else f"{variant}_{parameter}".replace(".", "p")
+            variant_name, loss_metadata = run_identity(variant, parameter)
             experiment_dir = campaign_dir / "runs" / f"{variant_name}_seed{seed}"
             for stage in cfg.STAGES:
                 spec = cfg.STAGE_SETTINGS[stage]
                 run_dir = experiment_dir / stage
                 metadata = {"campaign": cfg.EXPERIMENT_NAME, "model_key": cfg.MODEL_KEY,
-                            "augmentation": cfg.AUGMENTATION, "variant": variant, "parameter": parameter,
+                            "augmentation": cfg.AUGMENTATION, **loss_metadata,
                             "seed": seed, "stage": stage, "training": spec}
                 monitor = haf_monitor if cfg.METHOD == "haf" and variant != "ce" else "val_loss"
                 if cfg.METHOD == "haf":
@@ -182,24 +211,22 @@ def main():
                 print(f"\n{variant_name} | seed {seed} | {stage}")
                 seed_everything(seed)
                 new_initial = (stage in ("frozen", "full") and not (run_dir / "last.pt").exists() and not (run_dir / "complete.json").exists())
-                pretrained=cfg.PRETRAINED and cfg.RUN_TRAINING and new_initial
-                criterion = build_criterion(variant, parameter, data, haf_options).to(device)
-                if getattr(criterion, "requires_hierarchy", False) :
+                pretrained = cfg.PRETRAINED and cfg.RUN_TRAINING and new_initial
+                criterion = build_criterion(variant, parameter, data, haf_options, cousin_matrices).to(device)
+                if getattr(criterion, "requires_hierarchy", False):
                     model = HAFClassifier(settings, data, pretrained=pretrained)
-                else :
-                    model = SpeciesClassifier(settings, len(data["species"]),pretrained=pretrained)
+                else:
+                    model = SpeciesClassifier(settings, len(data["species"]), pretrained=pretrained)
                 model.set_stage(stage)
                 model.to(device)
                 loaders = build_loaders(data, settings, cfg.BATCH_SIZE, cfg.NUM_WORKERS, seed, cfg.AUGMENTATION, device)
-                
-                # report the number of trainable parameters
+
                 trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
                 total = sum(p.numel() for p in model.parameters())
-                print (f"Trainable parameters: {trainable:,}/{total:,}"
-                       f"({100* trainable / total:.1f}%)")
+                print(f"Trainable parameters: {trainable:,}/{total:,}"
+                      f"({100 * trainable / total:.1f}%)")
 
-                # The unfreeze start back from the best weights of the previous phase
-                if cfg.RUN_TRAINING and stage in("partial", "deeper") and not (run_dir / "last.pt").exists() and not (run_dir / "complete.json").exists():
+                if cfg.RUN_TRAINING and stage in ("partial", "deeper") and not (run_dir / "last.pt").exists() and not (run_dir / "complete.json").exists():
                     source_stage = stage_order[stage_order.index(stage) - 1]
                     source_dir = experiment_dir / source_stage
                     if not (source_dir / "complete.json").exists():
@@ -221,7 +248,7 @@ def main():
                         raise ValueError("Best weights use a different configuration")
                     model.load_state_dict(saved["model_state"])
 
-                # 5. Evaluation on validation or test 
+                # 5. Evaluation on validation or test
                 for split, enabled in (("validation", cfg.EVALUATE_VALIDATION), ("test", cfg.EVALUATE_TEST)):
                     if enabled:
                         scores = evaluate_model(model, loaders[split], device, data, run_dir, split, cfg.SAVE_PROBABILITIES)
