@@ -21,15 +21,22 @@ The asset manifest covers 39 ZIP files. Keep them outside Git. Their paths ident
 
 To check the downloaded assets, place the ZIP files in the relative directories shown in [SHA256SUMS](archive/SHA256SUMS). From the root of the asset directory run `sha256sum -c /path/to/this/repository/archive/SHA256SUMS`. Restore all parts of one campaign to the same empty directory. Review archives should be examined separately. The manifest documents local assets and does not imply online availability.
 
-## Inspect without training
+## Installation and verification
 
 Use Python 3.10 or later in a fresh environment. Select compatible PyTorch and torchvision builds for your hardware. The versions recorded per campaign are in experiments/profiles.json. The dependency list does not lock the entire environment.
 
 ```bash
-python3 config.py
+# Create and activate the virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
+
+# Install dependencies
 python -m pip install -r requirement.txt
+
+# Inspect the experiment configuration
+python config.py
+
+# Run the verification tests
 python -m unittest -v test_archive
 ```
 
