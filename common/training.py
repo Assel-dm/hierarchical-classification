@@ -4,7 +4,6 @@ import os
 import random
 from pathlib import Path
 import numpy as np
-import pandas as pd
 import torch
 
 
@@ -94,8 +93,8 @@ def epoch_pass(model, loader, criterion, device, optimizer=None):
                 component_totals[key] = (
                     component_totals.get(key, 0.0) + value.item() * n
                 )
-            for key, (numerator, denominator) in getattr(criterion, "last_dignostics", {}).items() :
-                previous_sum, previous_count = diagnostic_total.get(key, (0., 0.))
+            for key, (numerator, denominator) in getattr(criterion, "last_diagnostics", {}).items() :
+                previous_sum, previous_count = diagnostic_totals.get(key, (0., 0.))
                 diagnostic_totals[key] = (previous_sum + float(numerator), previous_count + float(denominator))
 
             correct += (logits.argmax(1) == targets).sum().item()
@@ -125,6 +124,7 @@ def train_model(
     max_epochs, patience, metadata, resume=True, monitor="val_loss",
 ):
     """Train the phase and save its best weights"""
+    import pandas as pd
     run_dir = Path(run_dir)
 
     if monitor not in {"val_loss", "val_ce"}:

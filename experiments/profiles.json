@@ -1,0 +1,1573 @@
+{
+  "inat19h_soft_cousin_v1": {
+    "dataset": "inaturalist19_h",
+    "method": "mbm",
+    "batch_size": 16,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_seven_ranks_v1",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 187385,
+      "validation": 40121,
+      "test": 40737
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 2,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "calmip",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "soft",
+        10
+      ],
+      [
+        "soft",
+        15
+      ],
+      [
+        "soft",
+        20
+      ],
+      [
+        "soft",
+        5
+      ],
+      [
+        "soft_cousin",
+        [
+          10.0,
+          0.5
+        ]
+      ],
+      [
+        "soft_cousin",
+        [
+          10.0,
+          1.0
+        ]
+      ],
+      [
+        "soft_cousin",
+        [
+          15.0,
+          0.5
+        ]
+      ]
+    ]
+  },
+  "inat21_insecta_full_convnext_haf_m0p5_v1": {
+    "dataset": "inat21_insecta_full",
+    "method": "haf",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "haf_v1_diagnostics_v2",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 587902,
+      "validation": 75780,
+      "test": 25260
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {
+      "margin": 0.5,
+      "max_pairs": 256,
+      "margin_ranks": null,
+      "margin_mode": "official",
+      "monitor": "val_ce"
+    },
+    "source": "calmip",
+    "experiments": [
+      [
+        "haf_ce",
+        null
+      ],
+      [
+        "haf",
+        null
+      ]
+    ]
+  },
+  "inat21_insecta_full_convnext_mbm_v1": {
+    "dataset": "inat21_insecta_full",
+    "method": "mbm",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_v1",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 587902,
+      "validation": 75780,
+      "test": 25260
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "calmip",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "hxe",
+        0.1
+      ],
+      [
+        "hxe",
+        0.4
+      ],
+      [
+        "soft",
+        10
+      ],
+      [
+        "soft",
+        16
+      ]
+    ]
+  },
+  "inat21_insecta_mini_convnext_haf_m0p5_v1": {
+    "dataset": "inat21_insecta_mini",
+    "method": "haf",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "haf_v1_diagnostics_v2",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 101040,
+      "validation": 25260,
+      "test": 25260
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {
+      "margin": 0.5,
+      "max_pairs": 256,
+      "margin_ranks": null,
+      "margin_mode": "official",
+      "monitor": "val_ce"
+    },
+    "source": "calmip",
+    "experiments": [
+      [
+        "haf_ce",
+        null
+      ],
+      [
+        "haf",
+        null
+      ],
+      [
+        "haf_shc_gc",
+        null
+      ],
+      [
+        "haf_shc_margin",
+        null
+      ],
+      [
+        "haf_shc",
+        null
+      ]
+    ]
+  },
+  "inat21_insecta_mini_convnext_mbm_v1": {
+    "dataset": "inat21_insecta_mini",
+    "method": "mbm",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_v1",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 101040,
+      "validation": 25260,
+      "test": 25260
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "calmip",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "hxe",
+        0.1
+      ],
+      [
+        "hxe",
+        0.4
+      ],
+      [
+        "soft",
+        10
+      ],
+      [
+        "soft",
+        16
+      ]
+    ]
+  },
+  "inat21_mammalia_full_convnext_haf_m0p5_v1": {
+    "dataset": "inat21_mammalia_full",
+    "method": "haf",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "haf_v1_diagnostics_v2",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 61537,
+      "validation": 7380,
+      "test": 2460
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {
+      "margin": 0.5,
+      "max_pairs": 256,
+      "margin_ranks": null,
+      "margin_mode": "official",
+      "monitor": "val_ce"
+    },
+    "source": "calmip",
+    "experiments": [
+      [
+        "haf_ce",
+        null
+      ],
+      [
+        "haf",
+        null
+      ]
+    ]
+  },
+  "inat21_mammalia_full_convnext_mbm_v1": {
+    "dataset": "inat21_mammalia_full",
+    "method": "mbm",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_v1",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 61537,
+      "validation": 7380,
+      "test": 2460
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "calmip",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "hxe",
+        0.1
+      ],
+      [
+        "hxe",
+        0.4
+      ],
+      [
+        "soft",
+        13
+      ],
+      [
+        "soft",
+        7
+      ]
+    ]
+  },
+  "inat21_mammalia_full_soft_cousin_v1": {
+    "dataset": "inat21_mammalia_full",
+    "method": "mbm",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_v1",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 61537,
+      "validation": 7380,
+      "test": 2460
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "calmip",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "soft",
+        13
+      ],
+      [
+        "soft",
+        7
+      ],
+      [
+        "soft_cousin",
+        [
+          13.0,
+          0.5
+        ]
+      ],
+      [
+        "soft_cousin",
+        [
+          13.0,
+          1.0
+        ]
+      ],
+      [
+        "soft_cousin",
+        [
+          7.0,
+          0.5
+        ]
+      ],
+      [
+        "soft_cousin",
+        [
+          7.0,
+          1.0
+        ]
+      ]
+    ]
+  },
+  "inat21_mammalia_mini_convnext_haf_calmip_margin0p5": {
+    "dataset": "inat21_mammalia_mini",
+    "method": "haf",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "haf_v1_diagnostics_v2",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 9840,
+      "validation": 2460,
+      "test": 2460
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {
+      "margin": 0.5,
+      "max_pairs": 256,
+      "margin_ranks": null,
+      "margin_mode": "official",
+      "monitor": "val_ce"
+    },
+    "source": "calmip",
+    "experiments": [
+      [
+        "haf",
+        null
+      ],
+      [
+        "haf_shc_margin",
+        null
+      ]
+    ]
+  },
+  "inat21_mammalia_mini_convnext_haf_calmip_v1": {
+    "dataset": "inat21_mammalia_mini",
+    "method": "haf",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "haf_v1_diagnostics_v2",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 9840,
+      "validation": 2460,
+      "test": 2460
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {
+      "margin": 3.0,
+      "max_pairs": 256,
+      "margin_ranks": null,
+      "margin_mode": "official",
+      "monitor": "val_ce"
+    },
+    "source": "calmip",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "haf_ce",
+        null
+      ],
+      [
+        "haf",
+        null
+      ],
+      [
+        "haf_shc_gc",
+        null
+      ],
+      [
+        "haf_shc_margin",
+        null
+      ],
+      [
+        "haf_shc",
+        null
+      ]
+    ]
+  },
+  "inat21_mammalia_mini_convnext_mbm_calmip_v1": {
+    "dataset": "inat21_mammalia_mini",
+    "method": "mbm",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_v1",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 9840,
+      "validation": 2460,
+      "test": 2460
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "calmip",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "hxe",
+        0.2
+      ],
+      [
+        "hxe",
+        0.4
+      ],
+      [
+        "hxe",
+        0.5
+      ],
+      [
+        "soft",
+        15
+      ],
+      [
+        "soft",
+        20
+      ],
+      [
+        "soft",
+        30
+      ]
+    ]
+  },
+  "inat21_mammalia_mini_convnext_mbm_calmip_v2": {
+    "dataset": "inat21_mammalia_mini",
+    "method": "mbm",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_v1",
+    "torch": "2.10.0",
+    "torchvision": "0.25.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 9840,
+      "validation": 2460,
+      "test": 2460
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 4,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "calmip",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "hxe",
+        0.1
+      ],
+      [
+        "hxe",
+        0.2
+      ],
+      [
+        "hxe",
+        0.4
+      ],
+      [
+        "hxe",
+        0.5
+      ],
+      [
+        "soft",
+        13
+      ],
+      [
+        "soft",
+        15
+      ],
+      [
+        "soft",
+        20
+      ],
+      [
+        "soft",
+        30
+      ],
+      [
+        "soft",
+        7
+      ],
+      [
+        "soft",
+        9
+      ]
+    ]
+  },
+  "inat19h_convnext_full_v1": {
+    "dataset": "inaturalist19_h",
+    "method": "mbm",
+    "batch_size": 16,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_seven_ranks_v1",
+    "torch": "2.6.0",
+    "torchvision": "0.21.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 187385,
+      "validation": 40121,
+      "test": 40737
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 2,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 40,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "sureli",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "hxe",
+        0.1
+      ],
+      [
+        "hxe",
+        0.2
+      ],
+      [
+        "hxe",
+        0.4
+      ],
+      [
+        "hxe",
+        0.5
+      ],
+      [
+        "hxe",
+        0.7
+      ],
+      [
+        "soft",
+        10
+      ],
+      [
+        "soft",
+        15
+      ],
+      [
+        "soft",
+        20
+      ],
+      [
+        "soft",
+        30
+      ],
+      [
+        "soft",
+        5
+      ]
+    ]
+  },
+  "inat19h_convnext_haf_v1": {
+    "dataset": "inaturalist19_h",
+    "method": "haf",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "haf_v1",
+    "torch": "2.6.0",
+    "torchvision": "0.21.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 187385,
+      "validation": 40121,
+      "test": 40737
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 2,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 40,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {
+      "margin": 3.0,
+      "max_pairs": 256,
+      "margin_ranks": null,
+      "margin_mode": "official",
+      "monitor": "val_loss"
+    },
+    "source": "sureli",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "haf",
+        null
+      ]
+    ]
+  },
+  "inat19h_convnext_haf_v2": {
+    "dataset": "inaturalist19_h",
+    "method": "haf",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "haf_v1_diagnostics_v2",
+    "torch": "2.6.0",
+    "torchvision": "0.21.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 187385,
+      "validation": 40121,
+      "test": 40737
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": false
+    },
+    "num_workers": 2,
+    "stage": "full",
+    "training": {
+      "learning_rate": 1e-05,
+      "max_epochs": 80,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {
+      "margin": 3.0,
+      "max_pairs": 256,
+      "margin_ranks": null,
+      "margin_mode": "official",
+      "monitor": "val_loss"
+    },
+    "source": "sureli",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "haf_ce",
+        null
+      ],
+      [
+        "haf",
+        null
+      ],
+      [
+        "haf_shc_gc",
+        null
+      ],
+      [
+        "haf_shc_margin",
+        null
+      ],
+      [
+        "haf_shc",
+        null
+      ]
+    ]
+  },
+  "inat19h_convnext_v1": {
+    "dataset": "inaturalist19_h",
+    "method": "mbm",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_seven_ranks_v1",
+    "torch": "2.6.0",
+    "torchvision": "0.21.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 187385,
+      "validation": 40121,
+      "test": 40737
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": true
+    },
+    "num_workers": 2,
+    "stage": "frozen",
+    "training": {
+      "learning_rate": 0.0003,
+      "max_epochs": 30,
+      "patience": 5
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "sureli",
+    "experiments": [
+      [
+        "ce",
+        null
+      ],
+      [
+        "hxe",
+        0.4
+      ],
+      [
+        "soft",
+        5
+      ]
+    ]
+  },
+  "inat19h_convnext_v2": {
+    "dataset": "inaturalist19_h",
+    "method": "mbm",
+    "batch_size": 32,
+    "pretrained": true,
+    "augmentation": "autoaugment_original",
+    "loss_version": "mbm_seven_ranks_v1",
+    "torch": "2.6.0",
+    "torchvision": "0.21.0",
+    "timm": "1.0.29",
+    "split_counts": {
+      "train": 187385,
+      "validation": 40121,
+      "test": 40737
+    },
+    "model": {
+      "name": "convnext_tiny.fb_in1k",
+      "label": "ConvNeXt Tiny",
+      "family": "convnext",
+      "kwargs": {
+        "drop_rate": 0.0,
+        "drop_path_rate": 0.0
+      },
+      "optimizer": "adamw",
+      "weight_decay": 0.01,
+      "partial": [
+        "stages.3",
+        "head.norm"
+      ],
+      "deeper": [
+        "stages.2",
+        "stages.3",
+        "head.norm"
+      ],
+      "key": "convnext_tiny",
+      "image_size": [
+        224,
+        224
+      ],
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "interpolation": "bicubic",
+      "crop_pct": 0.875,
+      "crop_mode": "center",
+      "head_dropout": 0.4,
+      "freeze_bn": true
+    },
+    "num_workers": 2,
+    "stage": "frozen",
+    "training": {
+      "learning_rate": 0.0003,
+      "max_epochs": 50,
+      "patience": 8
+    },
+    "seed": 42,
+    "haf": {},
+    "source": "sureli",
+    "experiments": [
+      [
+        "ce",
+        null
+      ]
+    ]
+  }
+}

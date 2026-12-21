@@ -17,6 +17,8 @@ cd "$SLURM_SUBMIT_DIR"
 
 # Activate the Python environment
 source calmip/env.sh
+export HC_PROFILE="${HC_PROFILE:-inat21_mammalia_mini_convnext_mbm_calmip_v2}"
+echo "HC_PROFILE=$HC_PROFILE"
 
 # Record software modules and GPU information in the logs
 module list
